@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - College ERP System</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255,255,255,0.05) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-10px) rotate(1deg); }
+            66% { transform: translateY(10px) rotate(-1deg); }
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-2xl);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius-full);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s ease infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .logo-container i {
+            font-size: 2.5rem;
+        }
+        
+        .login-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .login-body {
+            padding: 2.5rem 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            font-size: 1.125rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            font-size: 0.95rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            transition: all 0.3s ease;
+            background: var(--gray-50);
+        }
+        
+        .form-control:focus {
+            background: white;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.25rem;
+            padding-right: 3rem;
+        }
+        
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+        
+        .role-option {
+            position: relative;
+        }
+        
+        .role-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .role-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem 0.5rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--gray-50);
+        }
+        
+        .role-option label:hover {
+            border-color: var(--primary-300);
+            background: var(--primary-50);
+        }
+        
+        .role-option input[type="radio"]:checked + label {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+            color: var(--primary-700);
+        }
+        
+        .role-option i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .role-option span {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .btn-login.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 0.5rem;
+        }
+        
+        .btn-login.loading .spinner {
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--gray-200);
+        }
+        
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+        
+        .demo-credentials {
+            background: var(--info-50);
+            border: 1px solid var(--info-200);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .demo-credentials h4 {
+            color: var(--info-700);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .demo-credentials h4 i {
+            font-size: 1rem;
+        }
+        
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: white;
+            border-radius: var(--radius-md);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .credential-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .credential-item strong {
+            color: var(--gray-700);
+        }
+        
+        .credential-item code {
+            background: var(--gray-100);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-family: monospace;
+            color: var(--gray-800);
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        
+        .back-link a {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link a:hover {
+            color: var(--primary-600);
+        }
+        
+        /* Alert */
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-error {
+            background: var(--error-50);
+            border: 1px solid var(--error-200);
+            color: var(--error-700);
+        }
+        
+        .alert-success {
+            background: var(--success-50);
+            border: 1px solid var(--success-200);
+            color: var(--success-700);
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 1rem;
+            }
+            
+            .role-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .credential-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-container">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Login to College ERP System</p>
+            </div>
+            
+            <div class="login-body">
+                <div id="alertBox" class="alert"></div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                class="form-control" 
+                                placeholder="Enter your email"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                class="form-control" 
+                                placeholder="Enter your password"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Your Role</label>
+                        <div class="role-selector">
+                            <div class="role-option">
+                                <input type="radio" id="role-admin" name="role" value="admin" checked>
+                                <label for="role-admin">
+                                    <i class="fas fa-user-shield"></i>
+                                    <span>Admin</span>
+                                </label>
+                            </div>
+                            <div class="role-option">
+                                <input type="radio" id="role-faculty" name="role" value="faculty">
+                                <label for="role-faculty">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <span>Faculty</span>
+                                </label>
+                            </div>
+                            <div class="role-option">
+                                <input type="radio" id="role-student" name="role" value="student">
+                                <label for="role-student">
+                                    <i class="fas fa-user-graduate"></i>
+                                    <span>Student</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <span>Login (Demo)</span>
+                        <span class="spinner"></span>
+                    </button>
+                </form>
+                
+                <div class="divider">
+                    <span>Demo Mode</span>
+                </div>
+                
+                <div class="demo-credentials">
+                    <h4><i class="fas fa-info-circle"></i> Demo Credentials</h4>
+                    <div class="credential-item">
+                        <strong>Admin:</strong>
+                        <code>admin@college.edu</code>
+                    </div>
+                    <div class="credential-item">
+                        <strong>Faculty:</strong>
+                        <code>faculty@college.edu</code>
+                    </div>
+                    <div class="credential-item">
+                        <strong>Student:</strong>
+                        <code>student@college.edu</code>
+                    </div>
+                    <div class="credential-item">
+                        <strong>Password:</strong>
+                        <code>password123</code>
+                    </div>
+                </div>
+                
+                <div class="back-link">
+                    <a href="index.html">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/demo.js"></script>
+    <script type="module">
+        // Firebase imports for real auth when Demo Mode is OFF
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+        import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+        // Firebase config (same as dashboards)
+        const firebaseConfig = {
+          apiKey: "AIzaSyAfq4UcaOqFPeki1TNx6Glf4HhseyZQ1D8",
+          authDomain: "erptrial-3dcfe.firebaseapp.com",
+          projectId: "erptrial-3dcfe",
+          storageBucket: "erptrial-3dcfe.firebasestorage.app",
+          messagingSenderId: "713018191910",
+          appId: "1:713018191910:web:0c6dc3c50f0340c6ff36e7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Form submission handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const alertBox = document.getElementById('alertBox');
+            
+            // Clear previous alerts
+            alertBox.className = 'alert';
+            alertBox.textContent = '';
+            
+            // Add loading state
+            loginBtn.classList.add('loading');
+            
+            // Simulate authentication delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // Check if demo mode is enabled
+            if (Demo.DemoMode.get()) {
+                // Demo mode authentication
+                const validCredentials = {
+                    admin: 'admin@college.edu',
+                    faculty: 'faculty@college.edu',
+                    student: 'student@college.edu'
+                };
+                
+                // Check credentials
+                if (email === validCredentials[role] && password === 'password123') {
+                    // Success
+                    alertBox.className = 'alert alert-success show';
+                    alertBox.textContent = 'Login successful! Redirecting...';
+                    
+                    // Store user info in localStorage
+                    localStorage.setItem('userRole', role);
+                    localStorage.setItem('userEmail', email);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    
+                    // Show success toast
+                    window.UI?.showToast('success', 'Welcome!', `Logged in as ${role}`, 2000);
+                    
+                    // Redirect based on role
+                    setTimeout(() => {
+                        switch(role) {
+                            case 'admin':
+                                window.location.href = 'admin-dashboard.html';
+                                break;
+                            case 'faculty':
+                                window.location.href = 'faculty-dashboard.html';
+                                break;
+                            case 'student':
+                                window.location.href = 'student-dashboard.html';
+                                break;
+                        }
+                    }, 1500);
+                } else {
+                    // Invalid credentials
+                    alertBox.className = 'alert alert-error show';
+                    alertBox.textContent = `Invalid credentials. Please use ${validCredentials[role]} with password: password123`;
+                    loginBtn.classList.remove('loading');
+                }
+            } else {
+                // Real Firebase authentication
+                try {
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    const uid = cred.user.uid;
+                    // Try to read role from Firestore users/{uid}
+                    let target = 'student-dashboard.html';
+                    try {
+                        const userDoc = await getDoc(doc(db, 'users', uid));
+                        if (userDoc.exists()) {
+                            const data = userDoc.data();
+                            const userRole = (data.role || '').toLowerCase();
+                            if (userRole === 'admin') target = 'admin-dashboard.html';
+                            else if (userRole === 'faculty') target = 'faculty-dashboard.html';
+                            else target = 'student-dashboard.html';
+                        } else {
+                            // default to student if profile doc missing
+                            target = 'student-dashboard.html';
+                        }
+                    } catch (e) {
+                        // On error fetching role, default to student
+                        target = 'student-dashboard.html';
+                    }
+
+                    // Local storage for minor UI conveniences
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', email);
+                    localStorage.setItem('userRole', target.includes('admin') ? 'admin' : (target.includes('faculty') ? 'faculty' : 'student'));
+
+                    alertBox.className = 'alert alert-success show';
+                    alertBox.textContent = 'Login successful! Redirecting...';
+                    window.UI?.showToast('success', 'Welcome!', 'Signed in', 1500);
+
+                    setTimeout(() => {
+                        window.location.href = target;
+                    }, 1000);
+                } catch (err) {
+                    console.error('Login error:', err);
+                    alertBox.className = 'alert alert-error show';
+                    alertBox.textContent = err && err.message ? err.message : 'Login failed. Please try again.';
+                    loginBtn.classList.remove('loading');
+                }
+            }
+        });
+        
+        // Auto-fill credentials based on role selection
+        document.querySelectorAll('input[name="role"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const emailField = document.getElementById('email');
+                const passwordField = document.getElementById('password');
+                
+                // Auto-fill demo credentials
+                const demoEmails = {
+                    admin: 'admin@college.edu',
+                    faculty: 'faculty@college.edu',
+                    student: 'student@college.edu'
+                };
+                
+                if (Demo.DemoMode.get()) {
+                    emailField.value = demoEmails[this.value];
+                    passwordField.value = 'password123';
+                    
+                    // Show hint
+                    window.UI?.showToast('info', 'Demo Mode', `Credentials auto-filled for ${this.value} role`, 2000);
+                }
+            });
+        });
+        
+        // Check if coming from landing page demo button
+        window.addEventListener('DOMContentLoaded', function() {
+            if (Demo.DemoMode.get()) {
+                // Auto-fill admin credentials by default
+                document.getElementById('email').value = 'admin@college.edu';
+                document.getElementById('password').value = 'password123';
+            }
+        });
+    </script>
+</body>
+</html>

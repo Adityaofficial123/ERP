@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ERP Database Seeder</title>
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    h1 {
+      color: #1e40af;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      font-weight: 700;
+    }
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+    button {
+      background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.4);
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    #output {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 30px;
+      white-space: pre-wrap;
+      font-family: 'Fira Code', monospace;
+      max-height: 500px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .warning {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-weight: 500;
+    }
+    .info {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 2px solid #3b82f6;
+      color: #1e40af;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-weight: 500;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #0ea5e9;
+    }
+    .stat-number {
+      font-size: 2em;
+      font-weight: 700;
+      color: #0369a1;
+    }
+    .stat-label {
+      color: #0369a1;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 College ERP Database Seeder</h1>
+    
+    <div class="warning">
+      <strong>⚠️ Warning:</strong> This will create comprehensive sample data in your Firebase database according to the ERP structure. 
+      Make sure you've backed up existing data if needed.
+    </div>
+
+    <div class="info">
+      <strong>📋 Database Structure:</strong><br>
+      • <strong>users</strong> collection - Authentication data (uid, email, name, role, studentId)<br>
+      • <strong>students</strong> collection - Main student data organized by studentId<br>
+      • <strong>Subcollections:</strong> fees, library, applications, results, payments under each student
+    </div>
+    
+    <div class="button-group">
+      <button id="seedBtn">🌱 Seed Complete Database</button>
+      <button id="clearBtn">🗑️ Clear All Data</button>
+    </div>
+
+    <div class="stats" id="statsContainer" style="display: none;">
+      <div class="stat-card">
+        <div class="stat-number" id="studentCount">0</div>
+        <div class="stat-label">Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="adminCount">0</div>
+        <div class="stat-label">Admins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="recordCount">0</div>
+        <div class="stat-label">Total Records</div>
+      </div>
+    </div>
+    
+    <pre id="output">Ready to seed database with comprehensive ERP data...</pre>
+  </div>
+
+  <script type="module">
+    // Import Firebase SDK v9+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, Timestamp, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+    import { getAuth, createUserWithEmailAndPassword, deleteUser, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    // Your Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfq4UcaOqFPeki1TNx6Glf4HhseyZQ1D8",
+      authDomain: "erptrial-3dcfe.firebaseapp.com",
+      projectId: "erptrial-3dcfe",
+      storageBucket: "erptrial-3dcfe.firebasestorage.app",
+      messagingSenderId: "713018191910",
+      appId: "1:713018191910:web:0c6dc3c50f0340c6ff36e7"
+    };
+
+    // Init Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const output = document.getElementById("output");
+    const seedBtn = document.getElementById("seedBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statsContainer = document.getElementById("statsContainer");
+
+    let totalRecords = 0;
+
+    function log(message) {
+      output.textContent += message + "\n";
+      output.scrollTop = output.scrollHeight;
+      console.log(message);
+    }
+
+    function updateStats(students, admins, records) {
+      document.getElementById("studentCount").textContent = students;
+      document.getElementById("adminCount").textContent = admins;
+      document.getElementById("recordCount").textContent = records;
+      statsContainer.style.display = "grid";
+    }
+
+    // Clear all data function
+    async function clearAllData() {
+      try {
+        clearBtn.disabled = true;
+        output.textContent = "🗑️ Clearing all data...\n";
+
+        const collections = ['students', 'users'];
+        let totalDeleted = 0;
+        
+        for (const collectionName of collections) {
+          const querySnapshot = await getDocs(collection(db, collectionName));
+          const deletePromises = [];
+          
+          querySnapshot.forEach((doc) => {
+            deletePromises.push(deleteDoc(doc.ref));
+          });
+          
+          await Promise.all(deletePromises);
+          totalDeleted += deletePromises.length;
+          log(`✅ Cleared ${collectionName} collection (${deletePromises.length} documents)`);
+        }
+
+        log(`🎉 All data cleared successfully! Total deleted: ${totalDeleted}`);
+        updateStats(0, 0, 0);
+      } catch (error) {
+        log("❌ Error clearing data: " + error.message);
+      } finally {
+        clearBtn.disabled = false;
+      }
+    }
+
+    // Enhanced seeder function according to memory structure
+    async function seed() {
+      try {
+        seedBtn.disabled = true;
+        output.textContent = "🌱 Seeding started with ERP structure...\n";
+        totalRecords = 0;
+
+        // --- Create Admin Users ---
+        log("👨‍💼 Creating admin users...");
+        
+        const adminUsers = [
+          {
+            email: "admin@college.edu",
+            name: "System Administrator",
+            role: "admin",
+            phone: "+919876543210"
+          },
+          {
+            email: "dean@college.edu",
+            name: "Dean Academic Affairs",
+            role: "admin",
+            phone: "+919876543211"
+          }
+        ];
+
+        // Create Firebase Auth accounts for admins
+        for (const admin of adminUsers) {
+          try {
+            const userCredential = await createUserWithEmailAndPassword(auth, admin.email, "password123");
+            const firebaseUID = userCredential.user.uid;
+            log(`✅ Created Firebase Auth account for ${admin.email} with UID: ${firebaseUID}`);
+            
+            // Create user document with actual Firebase UID
+            const adminRef = doc(db, "users", firebaseUID);
+            await setDoc(adminRef, {
+              uid: firebaseUID,
+              email: admin.email,
+              name: admin.name,
+              role: admin.role,
+              phone: admin.phone,
+              createdAt: Timestamp.now(),
+              lastLogin: Timestamp.now()
+            });
+            
+            totalRecords++;
+            log(`✅ Created admin user document for ${admin.name}`);
+          } catch (error) {
+            if (error.code === 'auth/email-already-in-use') {
+              log(`⚠️ Firebase Auth account already exists for ${admin.email}`);
+              // Try to sign in and get the UID
+              try {
+                const userCredential = await signInWithEmailAndPassword(auth, admin.email, "password123");
+                const firebaseUID = userCredential.user.uid;
+                
+                // Create/update user document with actual Firebase UID
+                const adminRef = doc(db, "users", firebaseUID);
+                await setDoc(adminRef, {
+                  uid: firebaseUID,
+                  email: admin.email,
+                  name: admin.name,
+                  role: admin.role,
+                  phone: admin.phone,
+                  createdAt: Timestamp.now(),
+                  lastLogin: Timestamp.now()
+                });
+                
+                totalRecords++;
+                log(`✅ Updated admin user document for ${admin.name}`);
+                await signOut(auth);
+              } catch (signInError) {
+                log(`❌ Failed to handle existing admin account: ${signInError.message}`);
+              }
+            } else {
+              log(`❌ Failed to create admin account: ${error.message}`);
+            }
+          }
+        }
+        log(`✅ Created ${adminUsers.length} admin users`);
+
+        // --- Create Students with Comprehensive Data ---
+        const branches = ["CSE", "ECE", "MECH", "CIVIL", "IT"];
+        const programs = {
+          "CSE": "Computer Science Engineering",
+          "ECE": "Electronics & Communication Engineering", 
+          "MECH": "Mechanical Engineering",
+          "CIVIL": "Civil Engineering",
+          "IT": "Information Technology"
+        };
+
+        let totalStudents = 0;
+
+        for (const branch of branches) {
+          log(`📚 Creating ${branch} student...`);
+          
+          // Create only 1 student per branch
+          const i = 1;
+          const studentId = `${branch.toLowerCase()}24${String(i).padStart(3, "0")}`;
+          const studentEmail = `${studentId}@college.edu`;
+
+          // --- 1. Handle Firebase Auth account (create or use existing) ---
+          let authUser = null;
+          try {
+            // First try to sign in with existing account
+            const userCredential = await signInWithEmailAndPassword(auth, studentEmail, "password123");
+            authUser = userCredential.user;
+            log(`✅ Using existing Firebase Auth account for ${studentEmail}`);
+          } catch (signInError) {
+            // If sign in fails, try to create new account
+            try {
+              const userCredential = await createUserWithEmailAndPassword(auth, studentEmail, "password123");
+              authUser = userCredential.user;
+              log(`✅ Created new Firebase Auth account for ${studentEmail}`);
+            } catch (createError) {
+              log(`❌ Could not create or access account for ${studentEmail}: ${createError.message}`);
+              continue;
+            }
+          }
+
+          if (!authUser) {
+            log(`❌ Skipping ${studentEmail} - no auth user`);
+            continue;
+          }
+
+          // --- 2. Create/Update user document for authentication ---
+          const userRef = doc(db, "users", authUser.uid);
+          await setDoc(userRef, {
+            uid: authUser.uid,
+            email: studentEmail,
+            name: `${getRandomName()} ${getRandomLastName()}`,
+            role: "student",
+            studentId: studentId,
+            createdAt: Timestamp.now(),
+            lastLogin: Timestamp.fromMillis(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000)
+          });
+          totalRecords++;
+
+          // --- 3. Create/Update student document (using studentId as document ID) ---
+          const studentDocRef = doc(db, "students", studentId);
+          const studentData = {
+            uid: authUser.uid,
+            studentId: studentId,
+            name: `${getRandomName()} ${getRandomLastName()}`,
+            email: studentEmail,
+            phone: `+919876${String(Math.floor(Math.random() * 900000) + 100000)}`,
+            dateOfBirth: new Date(2002 + Math.floor(Math.random() * 3), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1),
+            address: `${i} College Street, Tech City - ${400000 + Math.floor(Math.random() * 99999)}`,
+            program: `B.Tech ${programs[branch]}`,
+            branch: branch,
+            semester: Math.floor(Math.random() * 8) + 1,
+            admissionYear: 2024,
+            cgpa: parseFloat((7.5 + Math.random() * 2.5).toFixed(2)),
+            status: "active",
+            profilePhotoUrl: "",
+            createdAt: Timestamp.now(),
+            lastUpdated: Timestamp.now()
+          };
+          
+          await setDoc(studentDocRef, studentData);
+          totalRecords++;
+
+          // --- 4. Create Fees Subcollection ---
+          const feeTypes = ["Tuition Fee", "Lab Fee", "Library Fee", "Exam Fee"];
+          for (let f = 0; f < 4; f++) {
+            const feeRef = doc(collection(studentDocRef, "fees"));
+            await setDoc(feeRef, {
+              type: feeTypes[f % feeTypes.length],
+              amount: getRandomFeeAmount(),
+              dueDate: Timestamp.fromMillis(Date.now() + (30 + f * 30) * 24 * 60 * 60 * 1000),
+              paidDate: Math.random() > 0.3 ? Timestamp.fromMillis(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000) : null,
+              status: Math.random() > 0.3 ? "paid" : "pending",
+              semester: Math.floor(Math.random() * 8) + 1,
+              academicYear: "2024-25",
+              transactionId: Math.random() > 0.3 ? `TXN${Date.now()}${Math.floor(Math.random() * 1000)}` : null,
+              createdAt: Timestamp.now()
+            });
+            totalRecords++;
+          }
+
+          // --- 5. Create Library Subcollection ---
+          const bookTitles = [
+            "Data Structures and Algorithms",
+            "Computer Networks", 
+            "Database Management Systems"
+          ];
+          
+          for (let l = 0; l < 3; l++) {
+            const libraryRef = doc(collection(studentDocRef, "library"));
+            const issueDate = Date.now() - (l * 20 + Math.random() * 20) * 24 * 60 * 60 * 1000;
+            const dueDate = issueDate + 14 * 24 * 60 * 60 * 1000;
+            const isReturned = Math.random() > 0.4;
+            const returnDate = isReturned ? issueDate + (10 + Math.random() * 10) * 24 * 60 * 60 * 1000 : null;
+            
+            await setDoc(libraryRef, {
+              bookTitle: bookTitles[l % bookTitles.length],
+              author: getRandomAuthor(),
+              isbn: `978-${Math.floor(Math.random() * 9000000000) + 1000000000}`,
+              bookId: `BK${Math.floor(Math.random() * 9000) + 1000}`,
+              issueDate: Timestamp.fromMillis(issueDate),
+              dueDate: Timestamp.fromMillis(dueDate),
+              returnDate: returnDate ? Timestamp.fromMillis(returnDate) : null,
+              fine: returnDate && returnDate > dueDate ? Math.floor(Math.random() * 100) + 10 : 0,
+              status: isReturned ? "returned" : "issued",
+              issuedBy: "librarian_001"
+            });
+            totalRecords++;
+          }
+
+          // --- 6. Create Applications Subcollection ---
+          const applicationTypes = ["Bonafide Certificate", "Transfer Certificate", "Fee Receipt"];
+          for (let a = 0; a < 3; a++) {
+            const applicationRef = doc(collection(studentDocRef, "applications"));
+            const appliedDate = Date.now() - (a * 15 + Math.random() * 15) * 24 * 60 * 60 * 1000;
+            const status = ["pending", "approved", "rejected"][Math.floor(Math.random() * 3)];
+            
+            await setDoc(applicationRef, {
+              type: applicationTypes[a % applicationTypes.length],
+              status: status,
+              appliedOn: Timestamp.fromMillis(appliedDate),
+              approvedOn: status === "approved" ? Timestamp.fromMillis(appliedDate + Math.random() * 7 * 24 * 60 * 60 * 1000) : null,
+              rejectedOn: status === "rejected" ? Timestamp.fromMillis(appliedDate + Math.random() * 7 * 24 * 60 * 60 * 1000) : null,
+              reason: status === "rejected" ? "Incomplete documentation" : null,
+              processedBy: status !== "pending" ? "System Administrator" : null,
+              remarks: status === "approved" ? "Application processed successfully" : null,
+              applicationId: `APP${Date.now()}${Math.floor(Math.random() * 1000)}`
+            });
+            totalRecords++;
+          }
+
+          // --- 7. Create Results Subcollection ---
+          for (let s = 1; s <= 2; s++) { // Only 2 semesters for simplicity
+            const resultRef = doc(studentDocRef, "results", `semester_${s}`);
+            const subjects = getSubjectsForBranch(branch, s);
+            const grades = {};
+            let totalGradePoints = 0;
+            let totalCredits = 0;
+            
+            subjects.forEach(subject => {
+              const grade = getRandomGrade();
+              grades[subject.code] = {
+                grade: grade.grade,
+                gradePoints: grade.points,
+                credits: subject.credits
+              };
+              totalGradePoints += grade.points * subject.credits;
+              totalCredits += subject.credits;
+            });
+
+            const sgpa = totalCredits > 0 ? (totalGradePoints / totalCredits).toFixed(2) : "0.00";
+
+            await setDoc(resultRef, {
+              semester: s,
+              sgpa: parseFloat(sgpa),
+              grades: grades,
+              totalCredits: totalCredits,
+              totalGradePoints: totalGradePoints,
+              declaredOn: Timestamp.fromMillis(Date.now() - (3 - s) * 90 * 24 * 60 * 60 * 1000),
+              status: "declared",
+              academicYear: `202${3 + Math.floor(s/2)}-2${4 + Math.floor(s/2)}`
+            });
+            totalRecords++;
+          }
+
+          // --- 8. Create Payments Subcollection ---
+          const paymentTypes = ["Hostel Fee", "Transport Fee", "Event Fee"];
+          for (let p = 0; p < 3; p++) {
+            const paymentRef = doc(collection(studentDocRef, "payments"));
+            await setDoc(paymentRef, {
+              amount: getRandomPaymentAmount(),
+              date: Timestamp.fromMillis(Date.now() - (p * 30 + Math.random() * 30) * 24 * 60 * 60 * 1000),
+              status: Math.random() > 0.1 ? "success" : "pending",
+              type: paymentTypes[p % paymentTypes.length],
+              transactionId: `PAY${Date.now()}${Math.floor(Math.random() * 1000)}`,
+              description: `Payment for ${paymentTypes[p % paymentTypes.length]}`,
+              paymentMethod: ["UPI", "Net Banking", "Card", "Cash"][Math.floor(Math.random() * 4)],
+              receiptNumber: `RCP${Date.now()}${Math.floor(Math.random() * 100)}`
+            });
+            totalRecords++;
+          }
+
+          totalStudents++;
+          log(`✅ Created ${branch} student with all data`);
+        }
+        
+        // Sign out any temporary auth sessions
+        try {
+          await signOut(auth);
+        } catch (e) {
+          // Ignore sign out errors
+        }
+
+        log(`🎉 Seeding completed successfully!`);
+        log(`📊 Database Structure Created:`);
+        log(`   • Firebase Auth accounts: ${adminUsers.length + totalStudents} users`);
+        log(`   • users collection: ${adminUsers.length + totalStudents} documents`);
+        log(`   • students collection: ${totalStudents} documents`);
+        log(`   • Total subcollection records: ${totalRecords - adminUsers.length - totalStudents}`);
+        log(`   • Total records across all collections: ${totalRecords}`);
+        log(``);
+        log(`🔐 Login Credentials (All passwords: password123):`);
+        log(`   Admin: admin@college.edu`);
+        log(`   Dean: dean@college.edu`);
+        log(`   Sample Student: cse24001@college.edu`);
+        log(`   Sample Student: ece24001@college.edu`);
+
+        updateStats(totalStudents, adminUsers.length, totalRecords);
+
+      } catch (err) {
+        console.error(err);
+        log("❌ Error: " + err.message);
+      } finally {
+        seedBtn.disabled = false;
+      }
+    }
+
+    // Helper functions
+    function getRandomName() {
+      const names = ["Arjun", "Priya", "Rahul", "Sneha", "Vikram", "Ananya", "Karthik", "Divya", "Rohan", "Meera", "Aditya", "Kavya", "Siddharth", "Riya", "Akash"];
+      return names[Math.floor(Math.random() * names.length)];
+    }
+
+    function getRandomLastName() {
+      const lastNames = ["Sharma", "Patel", "Kumar", "Singh", "Gupta", "Agarwal", "Verma", "Joshi", "Reddy", "Nair", "Iyer", "Chopra"];
+      return lastNames[Math.floor(Math.random() * lastNames.length)];
+    }
+
+    function getRandomAuthor() {
+      const authors = ["Dr. A.K. Sharma", "Prof. R.S. Gupta", "Dr. M.K. Patel", "Prof. S.N. Kumar", "Dr. V.K. Singh", "Prof. A.R. Verma"];
+      return authors[Math.floor(Math.random() * authors.length)];
+    }
+
+    function getRandomFeeAmount() {
+      const amounts = [50000, 75000, 25000, 15000, 10000, 5000];
+      return amounts[Math.floor(Math.random() * amounts.length)];
+    }
+
+    function getRandomPaymentAmount() {
+      const amounts = [2000, 5000, 1000, 3000, 1500, 500, 800];
+      return amounts[Math.floor(Math.random() * amounts.length)];
+    }
+
+    function getRandomGrade() {
+      const gradeSystem = [
+        { grade: "A+", points: 10 },
+        { grade: "A", points: 9 },
+        { grade: "A-", points: 8 },
+        { grade: "B+", points: 7 },
+        { grade: "B", points: 6 },
+        { grade: "B-", points: 5 },
+        { grade: "C+", points: 4 },
+        { grade: "C", points: 3 }
+      ];
+      return gradeSystem[Math.floor(Math.random() * gradeSystem.length)];
+    }
+
+    function getSubjectsForBranch(branch, semester) {
+      const subjects = {
+        CSE: [
+          { code: `CS${semester}01`, name: "Programming Fundamentals", credits: 4 },
+          { code: `CS${semester}02`, name: "Data Structures", credits: 4 },
+          { code: `CS${semester}03`, name: "Computer Networks", credits: 3 },
+          { code: `MA${semester}01`, name: "Engineering Mathematics", credits: 4 },
+          { code: `PH${semester}01`, name: "Physics", credits: 3 }
+        ],
+        ECE: [
+          { code: `EC${semester}01`, name: "Digital Electronics", credits: 4 },
+          { code: `EC${semester}02`, name: "Signal Processing", credits: 4 },
+          { code: `EC${semester}03`, name: "Communication Systems", credits: 3 },
+          { code: `MA${semester}01`, name: "Engineering Mathematics", credits: 4 },
+          { code: `PH${semester}01`, name: "Physics", credits: 3 }
+        ],
+        MECH: [
+          { code: `ME${semester}01`, name: "Thermodynamics", credits: 4 },
+          { code: `ME${semester}02`, name: "Fluid Mechanics", credits: 4 },
+          { code: `ME${semester}03`, name: "Machine Design", credits: 3 },
+          { code: `MA${semester}01`, name: "Engineering Mathematics", credits: 4 },
+          { code: `PH${semester}01`, name: "Physics", credits: 3 }
+        ],
+        CIVIL: [
+          { code: `CE${semester}01`, name: "Structural Analysis", credits: 4 },
+          { code: `CE${semester}02`, name: "Concrete Technology", credits: 4 },
+          { code: `CE${semester}03`, name: "Surveying", credits: 3 },
+          { code: `MA${semester}01`, name: "Engineering Mathematics", credits: 4 },
+          { code: `PH${semester}01`, name: "Physics", credits: 3 }
+        ],
+        IT: [
+          { code: `IT${semester}01`, name: "Web Development", credits: 4 },
+          { code: `IT${semester}02`, name: "Database Systems", credits: 4 },
+          { code: `IT${semester}03`, name: "Software Engineering", credits: 3 },
+          { code: `MA${semester}01`, name: "Engineering Mathematics", credits: 4 },
+          { code: `PH${semester}01`, name: "Physics", credits: 3 }
+        ]
+      };
+      return subjects[branch] || subjects.CSE;
+    }
+
+    // Event listeners
+    seedBtn.addEventListener("click", seed);
+    clearBtn.addEventListener("click", clearAllData);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - College ERP</title>
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --transition-speed: 0.3s;
+        }
+
+        /* Layout */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--gray-50);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: var(--shadow-sm);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            transition: transform var(--transition-speed) ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .sidebar-logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-700);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: var(--primary-50);
+            color: var(--primary-700);
+            border-left-color: var(--primary-500);
+        }
+
+        .menu-item i {
+            width: 24px;
+            margin-right: 0.75rem;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding-top: var(--header-height);
+            min-height: 100vh;
+            transition: margin var(--transition-speed) ease;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: white;
+            box-shadow: var(--shadow-sm);
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            transition: left var(--transition-speed) ease;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .demo-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary-50);
+            border: 1px solid var(--primary-200);
+            color: var(--primary-700);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-lg);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .demo-toggle:hover {
+            background: var(--primary-100);
+        }
+
+        .demo-toggle.active {
+            background: var(--success-100);
+            border-color: var(--success-300);
+            color: var(--success-700);
+        }
+
+        .demo-toggle i {
+            font-size: 1rem;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            color: var(--primary-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-avatar:hover {
+            background: var(--primary-200);
+        }
+
+        /* Dashboard Content */
+        .content {
+            padding: 2rem;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid var(--gray-100);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .card-icon.classes {
+            background: var(--blue-100);
+            color: var(--blue-600);
+        }
+
+        .card-icon.grades {
+            background: var(--green-100);
+            color: var(--green-600);
+        }
+
+        .card-icon.attendance {
+            background: var(--orange-100);
+            color: var(--orange-600);
+        }
+
+        .card-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        .card-trend {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 0.5rem;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            color: var(--success-600);
+        }
+
+        .trend-down {
+            color: var(--error-600);
+        }
+
+        /* Section */
+        .section {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            border: 1px solid var(--gray-100);
+        }
+
+        .section-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .section-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-body {
+            padding: 1.5rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.625rem 1rem 0.625rem 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-lg);
+            font-size: 0.9375rem;
+            color: var(--gray-700);
+            background-color: white;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9375rem;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            background: var(--gray-50);
+            white-space: nowrap;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-top: 1px solid var(--gray-100);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .student-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            color: var(--primary-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .student-name {
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .student-id {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .attendance-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .attendance-toggle.present {
+            background: var(--green-50);
+            color: var(--green-700);
+            border-color: var(--green-200);
+        }
+
+        .attendance-toggle.absent {
+            background: var(--red-50);
+            color: var(--red-700);
+            border-color: var(--red-200);
+        }
+
+        .attendance-toggle i {
+            font-size: 0.75rem;
+        }
+
+        .grade-input {
+            width: 80px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 0.9375rem;
+            text-align: center;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .grade-input:focus {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+        .cgpa-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            background: var(--primary-100);
+            color: var(--primary-700);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: var(--radius-lg);
+            font-size: 0.9375rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--primary-600);
+            color: white;
+            border-color: var(--primary-600);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-700);
+            border-color: var(--primary-700);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gray-700);
+            border-color: var(--gray-300);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-400);
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-md);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-title {
+            height: 1.5rem;
+            width: 60%;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header {
+                left: 0;
+            }
+
+            .header.open {
+                left: var(--sidebar-width);
+            }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.25rem;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--gray-500);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            margin-bottom: -1px;
+        }
+
+        .tab:hover {
+            color: var(--primary-600);
+        }
+
+        .tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="sidebar-logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>College ERP</span>
+                </a>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-tab="overview">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="attendance">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Attendance</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="grades">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Grade Entry</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header" id="header">
+                <div class="header-title">Faculty Dashboard</div>
+                <div class="header-actions">
+                    <button class="demo-toggle" id="demoToggle">
+                        <i class="fas fa-flask"></i>
+                        <span>Demo Mode</span>
+                    </button>
+                    <div class="user-menu">
+                        <div class="user-avatar" id="userAvatar">JD</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Overview Tab -->
+                <div class="tab-content active" id="overview">
+                    <h1 class="page-title">Overview</h1>
+                    <p class="page-subtitle">Welcome back, Professor Doe. Here's what's happening today.</p>
+
+                    <!-- Stats Cards -->
+                    <div class="cards-grid">
+                        <!-- Classes Today -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Classes Today</div>
+                                <div class="card-icon classes">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">3</div>
+                            <div class="card-footer">
+                                <span>2:00 PM - 5:00 PM</span>
+                            </div>
+                        </div>
+
+                        <!-- Pending Grade Submissions -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Pending Submissions</div>
+                                <div class="card-icon grades">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">2</div>
+                            <div class="card-footer">
+                                <span>Assignments to grade</span>
+                            </div>
+                        </div>
+
+                        <!-- Last 7 Days Attendance -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Last 7 Days</div>
+                                <div class="card-icon attendance">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                            </div>
+                            <div class="card-value">87.5%</div>
+                            <div class="card-footer">
+                                <span>Average Attendance</span>
+                                <span class="card-trend trend-up">
+                                    <i class="fas fa-arrow-up"></i> 2.4%
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="section">
+                        <div class="section-header">
+                            <h2 class="section-title">Recent Activity</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                            </div>
+                        </div>
+                        <div class="section-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Course</th>
+                                            <th>Activity</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Today, 10:30 AM</td>
+                                            <td>CS401 - Advanced Algorithms</td>
+                                            <td>Submitted Assignment 2 grades</td>
+                                            <td><span class="badge bg-success">Completed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Yesterday, 2:15 PM</td>
+                                            <td>CS305 - Database Systems</td>
+                                            <td>Marked attendance for Lecture 12</td>
+                                            <td><span class="badge bg-success">Completed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Sep 20, 2025</td>
+                                            <td>CS401 - Advanced Algorithms</td>
+                                            <td>Posted Assignment 3</td>
+                                            <td><span class="badge bg-success">Completed</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Tab -->
+                <div class="tab-content" id="attendance">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2 class="section-title">Mark Attendance</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-primary" id="saveAttendance">
+                                    <i class="fas fa-save"></i> Save Attendance
+                                </button>
+                            </div>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="attendanceDate">Date</label>
+                                    <input type="date" id="attendanceDate" class="form-select" value="2025-09-22">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="courseSelect">Course</label>
+                                    <select id="courseSelect" class="form-select">
+                                        <option value="CS401">CS401 - Advanced Algorithms</option>
+                                        <option value="CS305">CS305 - Database Systems</option>
+                                        <option value="CS201">CS201 - Data Structures</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sectionSelect">Section</label>
+                                    <select id="sectionSelect" class="form-select">
+                                        <option value="A">Section A</option>
+                                        <option value="B">Section B</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table" id="attendanceTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>ID</th>
+                                            <th>Status</th>
+                                            <th>Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendanceList">
+                                        <!-- Populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grade Entry Tab -->
+                <div class="tab-content" id="grades">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2 class="section-title">Grade Entry</h2>
+                            <div class="section-actions">
+                                <button class="btn btn-primary" id="saveGrades">
+                                    <i class="fas fa-save"></i> Save Grades
+                                </button>
+                            </div>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="gradeCourseSelect">Course</label>
+                                    <select id="gradeCourseSelect" class="form-select">
+                                        <option value="CS401">CS401 - Advanced Algorithms</option>
+                                        <option value="CS305">CS305 - Database Systems</option>
+                                        <option value="CS201">CS201 - Data Structures</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="semesterSelect">Semester</label>
+                                    <select id="semesterSelect" class="form-select">
+                                        <option value="fall2025">Fall 2025</option>
+                                        <option value="spring2025">Spring 2025</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="assessmentType">Assessment</label>
+                                    <select id="assessmentType" class="form-select">
+                                        <option value="assignment1">Assignment 1</option>
+                                        <option value="assignment2">Assignment 2</option>
+                                        <option value="midterm">Midterm Exam</option>
+                                        <option value="final">Final Exam</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table" id="gradesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>ID</th>
+                                            <th>Grade</th>
+                                            <th>Credits</th>
+                                            <th>CGPA</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="gradesList">
+                                        <!-- Populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" style="position: fixed; top: 20px; right: 20px; z-index: 1100;"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/demo.js"></script>
+    <script>
+        // Demo data (fallback only; prefer window.Demo APIs when Demo Mode is ON)
+        const demoData = {
+            students: [],
+            courses: [
+                { code: 'CS401', name: 'Advanced Algorithms', section: 'A', credits: 4 },
+                { code: 'CS305', name: 'Database Systems', section: 'A', credits: 3 },
+                { code: 'CS201', name: 'Data Structures', section: 'B', credits: 4 }
+            ],
+            attendance: {},
+            grades: {}
+        };
+
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const header = document.getElementById('header');
+        const demoModeToggle = document.getElementById('demoToggle');
+        const tabLinks = document.querySelectorAll('.menu-item[data-tab]');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const saveAttendanceBtn = document.getElementById('saveAttendance');
+        const saveGradesBtn = document.getElementById('saveGrades');
+        const attendanceDate = document.getElementById('attendanceDate');
+        const courseSelect = document.getElementById('courseSelect');
+        const sectionSelect = document.getElementById('sectionSelect');
+        const gradeCourseSelect = document.getElementById('gradeCourseSelect');
+        const semesterSelect = document.getElementById('semesterSelect');
+        const assessmentType = document.getElementById('assessmentType');
+        const attendanceList = document.getElementById('attendanceList');
+        const gradesList = document.getElementById('gradesList');
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date as default
+            const today = new Date().toISOString().split('T')[0];
+            attendanceDate.value = today;
+            attendanceDate.max = today;
+
+            // Load demo data
+            loadDemoData();
+
+            // Set up event listeners
+            setupEventListeners();
+
+            // Show overview tab by default
+            showTab('overview');
+
+            // Initialize demo mode
+            updateDemoModeUI(Demo.DemoMode.get());
+
+            // Load attendance data
+            loadAttendanceData();
+
+            // Load grades data
+            loadGradesData();
+        });
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Demo mode toggle
+            demoModeToggle.addEventListener('click', toggleDemoMode);
+
+            // Tab navigation
+            tabLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabId = this.getAttribute('data-tab');
+                    showTab(tabId);
+                });
+            });
+
+            // Course/section change
+            courseSelect.addEventListener('change', loadAttendanceData);
+            sectionSelect.addEventListener('change', loadAttendanceData);
+            attendanceDate.addEventListener('change', loadAttendanceData);
+
+            // Grade entry change
+            gradeCourseSelect.addEventListener('change', loadGradesData);
+            semesterSelect.addEventListener('change', loadGradesData);
+            assessmentType.addEventListener('change', loadGradesData);
+
+            // Save buttons
+            saveAttendanceBtn.addEventListener('click', saveAttendance);
+            saveGradesBtn.addEventListener('click', saveGrades);
+        }
+
+        // Show tab content
+        function showTab(tabId) {
+            // Hide all tab contents
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+
+            // Update active tab link
+            tabLinks.forEach(link => {
+                if (link.getAttribute('data-tab') === tabId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // Toggle demo mode
+        function toggleDemoMode() {
+            const isDemoMode = !Demo.DemoMode.get();
+            Demo.DemoMode.set(isDemoMode);
+            updateDemoModeUI(isDemoMode);
+
+            // Show toast notification
+            const message = isDemoMode
+                ? 'Demo mode activated. All changes will be saved to localStorage.'
+                : 'Demo mode deactivated.';
+
+            UI.showToast('info', 'Demo Mode', message);
+        }
+
+        // Update UI based on demo mode
+        function updateDemoModeUI(isDemoMode) {
+            if (isDemoMode) {
+                demoModeToggle.classList.add('active');
+                demoModeToggle.innerHTML = '<i class="fas fa-flask"></i><span>Demo Mode: ON</span>';
+            } else {
+                demoModeToggle.classList.remove('active');
+                demoModeToggle.innerHTML = '<i class="fas fa-flask"></i><span>Demo Mode: OFF</span>';
+            }
+        }
+
+        // Load demo data
+        async function loadDemoData() {
+            try {
+                // Prefer centralized Demo engine students
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get()) {
+                    const list = await window.Demo.Students.getAll();
+                    demoData.students = Array.isArray(list) ? list.map(s => ({ id: s.id, name: s.name, email: s.email })) : [];
+                }
+            } catch (e) {
+                console.warn('Faculty: Demo students load failed, using fallback', e);
+                // Fallback minimal students if Demo not available
+                demoData.students = demoData.students.length ? demoData.students : [
+                    { id: 'CSE2024001', name: 'Rahul Sharma', email: 'rahul.sharma@college.edu' },
+                    { id: 'ECE2024002', name: 'Priya Patel', email: 'priya.patel@college.edu' }
+                ];
+            }
+        }
+
+        // Save demo data to localStorage
+        function saveDemoData() {
+            localStorage.setItem('facultyDemoData', JSON.stringify({
+                attendance: demoData.attendance,
+                grades: demoData.grades
+            }));
+        }
+
+        // Load attendance data
+        async function loadAttendanceData() {
+            const date = attendanceDate.value;
+            const course = courseSelect.value;
+            const section = sectionSelect.value;
+
+            // Show loading state
+            attendanceList.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center py-4">
+                        <div class="skeleton skeleton-text" style="width: 60%; margin: 0 auto;"></div>
+                        <div class="skeleton skeleton-text" style="width: 80%; margin: 10px auto 0;"></div>
+                    </td>
+                </tr>
+            `;
+
+            // Determine department from course code (CS→CSE, EC→ECE, ME→MECH, IT→IT, CE→CIVIL)
+            const deptMap = { CS: 'CSE', EC: 'ECE', ME: 'MECH', IT: 'IT', CE: 'CIVIL' };
+            const deptKey = (course || '').substring(0,2).toUpperCase();
+            const department = deptMap[deptKey] || null;
+
+            try {
+                // Prefer Demo engine students when in Demo Mode
+                let students = demoData.students;
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get()) {
+                    const list = await window.Demo.Students.getAll();
+                    students = Array.isArray(list) ? list : [];
+                }
+                // Filter by department if possible
+                if (department) {
+                    students = students.filter(s => (s.department || '').toUpperCase() === department);
+                }
+                // Partition by section deterministically
+                students = students.filter((s, idx) => (section === 'A') ? (idx % 2 === 0) : (idx % 2 === 1));
+
+                // Existing attendance via Demo API
+                let existingMap = {};
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get() && window.Demo.Attendance) {
+                    const existing = await window.Demo.Attendance.get(date, course);
+                    if (existing && Array.isArray(existing.records)) {
+                        existing.records.forEach(r => {
+                            existingMap[r.studentId] = r.present ? 'present' : 'absent';
+                        });
+                    }
+                }
+
+                let html = '';
+                students.forEach((student, idx) => {
+                    const status = existingMap[student.id] || 'present';
+                    const remarks = '';
+                    const initials = (student.name || student.id || 'S').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">${initials}</div>
+                                    <div>
+                                        <div class="student-name">${student.name || student.id}</div>
+                                        <div class="student-id">${student.email || ''}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${student.id}</td>
+                            <td>
+                                <select class="form-select attendance-status" data-student-id="${student.id}">
+                                    <option value="present" ${status === 'present' ? 'selected' : ''}>Present</option>
+                                    <option value="absent" ${status === 'absent' ? 'selected' : ''}>Absent</option>
+                                    <option value="late" ${status === 'late' ? 'selected' : ''}>Late</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control attendance-remarks"
+                                       data-student-id="${student.id}"
+                                       placeholder="Remarks"
+                                       value="${remarks}">
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                attendanceList.innerHTML = html || '<tr><td colspan="4" class="text-center py-4">No students found in this section.</td></tr>';
+            } catch (e) {
+                console.error('Faculty: loadAttendanceData error', e);
+                attendanceList.innerHTML = '<tr><td colspan="4" class="text-center py-4">Failed to load attendance list.</td></tr>';
+            }
+        }
+
+        // Save attendance
+        async function saveAttendance() {
+            const date = attendanceDate.value;
+            const course = courseSelect.value;
+            const section = sectionSelect.value;
+            // Build records
+            const statusInputs = document.querySelectorAll('.attendance-status');
+            const records = [];
+            statusInputs.forEach(input => {
+                const studentId = input.getAttribute('data-student-id');
+                records.push({ studentId, present: input.value !== 'absent' });
+            });
+
+            try {
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get() && window.Demo.Attendance) {
+                    await window.Demo.Attendance.save(date, course, records);
+                } else {
+                    // Fallback: local memory
+                    const key = `${date}-${course}-${section}`;
+                    demoData.attendance[key] = { date, course, records, savedAt: new Date().toISOString() };
+                    saveDemoData();
+                }
+                UI.showToast('success', 'Attendance Saved', 'Attendance records have been updated successfully.');
+            } catch (e) {
+                UI.showToast('error', 'Save Failed', 'Could not save attendance');
+            }
+        }
+
+        // Load grades data
+        async function loadGradesData() {
+            const course = gradeCourseSelect.value;
+            const semester = semesterSelect.value;
+            const assessment = assessmentType.value;
+
+            // Show loading state
+            gradesList.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center py-4">
+                        <div class="skeleton skeleton-text" style="width: 70%; margin: 0 auto;"></div>
+                        <div class="skeleton skeleton-text" style="width: 90%; margin: 10px auto 0;"></div>
+                    </td>
+                </tr>
+            `;
+
+            // Determine department from course code (CS→CSE, EC→ECE, ME→MECH, IT→IT, CE→CIVIL)
+            const deptMap = { CS: 'CSE', EC: 'ECE', ME: 'MECH', IT: 'IT', CE: 'CIVIL' };
+            const deptKey = (course || '').substring(0,2).toUpperCase();
+            const department = deptMap[deptKey] || null;
+
+            try {
+                // Prefer Demo engine students when in Demo Mode
+                let students = demoData.students;
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get()) {
+                    const list = await window.Demo.Students.getAll();
+                    students = Array.isArray(list) ? list : [];
+                }
+                // Filter by department if possible
+                if (department) {
+                    students = students.filter(s => (s.department || '').toUpperCase() === department);
+                }
+                // Partition by section deterministically
+                const sectionStudents = students.filter((s, idx) => (section === 'A') ? (idx % 2 === 0) : (idx % 2 === 1));
+
+                // Existing grades via Demo API
+                let demoCourse = null;
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get() && window.Demo.Grades) {
+                    const semNum = parseInt(semester.match(/\d+/)?.[0] || '0') || 5;
+                    demoCourse = await window.Demo.Grades.get(course.split(' - ')[0], semNum);
+                }
+
+                let html = '';
+                sectionStudents.forEach(student => {
+                    const rec = (demoCourse?.records || []).find(r => r.studentId === student.id);
+                    const grade = rec?.grade || '';
+                    const credits = rec?.credits || demoCourse?.credits || 3;
+                    const cgpa = calculateCGPA(student.id);
+
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">${(student.name || student.id || 'S').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()}</div>
+                                    <div>
+                                        <div class="student-name">${student.name || student.id}</div>
+                                        <div class="student-id">${student.email || ''}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${student.id}</td>
+                            <td>
+                                <select class="form-select grade-input"
+                                        data-student-id="${student.id}"
+                                        data-field="grade">
+                                    <option value="">Select Grade</option>
+                                    <option value="A+" ${grade === 'A+' ? 'selected' : ''}>A+ (4.0)</option>
+                                    <option value="A" ${grade === 'A' ? 'selected' : ''}>A (4.0)</option>
+                                    <option value="A-" ${grade === 'A-' ? 'selected' : ''}>A- (3.7)</option>
+                                    <option value="B+" ${grade === 'B+' ? 'selected' : ''}>B+ (3.3)</option>
+                                    <option value="B" ${grade === 'B' ? 'selected' : ''}>B (3.0)</option>
+                                    <option value="B-" ${grade === 'B-' ? 'selected' : ''}>B- (2.7)</option>
+                                    <option value="C+" ${grade === 'C+' ? 'selected' : ''}>C+ (2.3)</option>
+                                    <option value="C" ${grade === 'C' ? 'selected' : ''}>C (2.0)</option>
+                                    <option value="C-" ${grade === 'C-' ? 'selected' : ''}>C- (1.7)</option>
+                                    <option value="D+" ${grade === 'D+' ? 'selected' : ''}>D+ (1.3)</option>
+                                    <option value="D" ${grade === 'D' ? 'selected' : ''}>D (1.0)</option>
+                                    <option value="F" ${grade === 'F' ? 'selected' : ''}>F (0.0)</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number"
+                                       class="form-control grade-input"
+                                       data-student-id="${student.id}"
+                                       data-field="credits"
+                                       min="1"
+                                       max="5"
+                                       step="0.5"
+                                       value="${credits}">
+                            </td>
+                            <td>
+                                <span class="cgpa-badge">${cgpa.toFixed(2)}</span>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                gradesList.innerHTML = html || '<tr><td colspan="5" class="text-center py-4">No students found in this section.</td></tr>';
+            } catch (e) {
+                console.error('Faculty: loadGradesData error', e);
+                gradesList.innerHTML = '<tr><td colspan="5" class="text-center py-4">Failed to load grades.</td></tr>';
+            }
+        }
+
+        // Save grades
+        async function saveGrades() {
+            const course = gradeCourseSelect.value.split(' - ')[0];
+            const semester = semesterSelect.value;
+            const assessment = assessmentType.value;
+
+            // Get all grade inputs
+            const gradeInputs = document.querySelectorAll('.grade-input');
+            const gradesByStudent = {};
+
+            // Group inputs by student
+            gradeInputs.forEach(input => {
+                const studentId = input.getAttribute('data-student-id');
+                const field = input.getAttribute('data-field');
+                const value = input.value;
+
+                if (!gradesByStudent[studentId]) {
+                    gradesByStudent[studentId] = {};
+                }
+
+                gradesByStudent[studentId][field] = field === 'credits' ? parseFloat(value) : value;
+            });
+
+            // Save grades
+            Object.entries(gradesByStudent).forEach(([studentId, data]) => {
+                const studentKey = `${studentId}-${course}`;
+
+                if (!demoData.grades[studentKey]) {
+                    demoData.grades[studentKey] = {};
+                }
+
+                demoData.grades[studentKey][assessment] = {
+                    grade: data.grade,
+                    credits: data.credits || 3,
+                    timestamp: new Date().toISOString(),
+                    course: course,
+                    semester: semester
+                };
+            });
+
+            try {
+                // Persist via Demo engine if available
+                if (window.Demo && window.Demo.DemoMode && window.Demo.DemoMode.get() && window.Demo.Grades) {
+                    // Use numeric semester if possible (extract trailing digits)
+                    const semNum = parseInt(semester.match(/\d+/)?.[0] || '0') || 5;
+                    const recs = Object.entries(gradesByStudent).map(([studentId, data]) => ({
+                        studentId,
+                        grade: data.grade || 'A',
+                        credits: parseFloat(data.credits || 3)
+                    }));
+                    await window.Demo.Grades.save(course, semNum, recs);
+                } else {
+                    // Fallback localStorage
+                    saveDemoData();
+                }
+                UI.showToast('success', 'Grades Saved', 'Grade entries have been saved successfully.');
+                loadGradesData();
+            } catch (e) {
+                UI.showToast('error', 'Save Failed', 'Could not save grades');
+            }
+        }
+
+        // Initialize UI components
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Firebase Auth Seeder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      text-align: center;
+    }
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px;
+    }
+    button:hover {
+      background: #5a6fd8;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    #output {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      padding: 15px;
+      margin-top: 20px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .warning {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      color: #856404;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+    }
+    .info {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Firebase Auth Seeder</h1>
+    <div class="warning">
+      <strong>⚠️ Note:</strong> This creates Firebase Authentication accounts for testing. 
+      All accounts will have the password: <strong>password123</strong>
+    </div>
+    
+    <div class="info">
+      <strong>📋 Test Accounts Created:</strong><br>
+      • Admin: admin@college.edu<br>
+      • Students: cse2024001@college.edu, cse2024002@college.edu, etc.<br>
+      • Password for all: <strong>password123</strong>
+    </div>
+    
+    <button id="createAuthBtn">🔑 Create Auth Accounts</button>
+    <button id="clearAllBtn" style="background: #dc3545;">🗑️ Clear All Auth Accounts</button>
+    
+    <pre id="output">Ready to create authentication accounts...</pre>
+  </div>
+
+  <script type="module">
+    // Import Firebase modules
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, deleteUser } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+    import { getFirestore, doc, setDoc, collection, getDocs, deleteDoc, Timestamp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfq4UcaOqFPeki1TNx6Glf4HhseyZQ1D8",
+      authDomain: "erptrial-3dcfe.firebaseapp.com",
+      projectId: "erptrial-3dcfe",
+      storageBucket: "erptrial-3dcfe.firebasestorage.app",
+      messagingSenderId: "713018191910",
+      appId: "1:713018191910:web:0c6dc3c50f0340c6ff36e7"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const output = document.getElementById("output");
+    const createAuthBtn = document.getElementById("createAuthBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    function log(message) {
+      output.textContent += message + "\n";
+      console.log(message);
+    }
+
+    async function createAuthAccounts() {
+      try {
+        createAuthBtn.disabled = true;
+        output.textContent = "🔑 Creating authentication accounts and fixing database...\n";
+
+        const defaultPassword = "password123";
+        let successCount = 0;
+        let errorCount = 0;
+
+        // First, clear old student and user data
+        log("🗑️ Clearing old data...");
+        await clearOldData();
+
+        // Create admin account
+        try {
+          const adminCredential = await createUserWithEmailAndPassword(auth, "admin@college.edu", defaultPassword);
+          const adminUid = adminCredential.user.uid;
+          
+          // Create admin user document
+          await setDoc(doc(db, "users", adminUid), {
+            uid: adminUid,
+            email: "admin@college.edu",
+            name: "System Administrator",
+            role: "admin",
+            phone: "+919876543210",
+            createdAt: Timestamp.now(),
+            lastLogin: Timestamp.now()
+          });
+          
+          log("✅ Created admin account with UID: " + adminUid);
+          successCount++;
+        } catch (error) {
+          if (error.code === 'auth/email-already-in-use') {
+            log("ℹ️ Admin account already exists");
+          } else {
+            log("❌ Failed to create admin: " + error.message);
+            errorCount++;
+          }
+        }
+
+        // Create student accounts with proper UIDs
+        const branches = ["CSE", "ECE", "MECH", "CIVIL"];
+        
+        for (const branch of branches) {
+          log(`📚 Creating ${branch} student accounts...`);
+          
+          for (let i = 1; i <= 5; i++) {
+            const studentId = `${branch}2024${String(i).padStart(3, "0")}`;
+            const email = `${studentId.toLowerCase()}@college.edu`;
+            
+            try {
+              // Create Firebase Auth account
+              const userCredential = await createUserWithEmailAndPassword(auth, email, defaultPassword);
+              const firebaseUid = userCredential.user.uid;
+              
+              // Create user document with Firebase UID
+              await setDoc(doc(db, "users", firebaseUid), {
+                uid: firebaseUid,
+                email: email,
+                name: `${getRandomName()} ${branch}`,
+                role: "student",
+                studentId: studentId,
+                createdAt: Timestamp.now(),
+                lastLogin: Timestamp.now()
+              });
+
+              // Create student document with studentId as document ID (compatibility with dashboards)
+              const studentDocRef = doc(db, "students", studentId);
+              const currentSemesterVal = Math.floor(Math.random() * 8) + 1;
+              await setDoc(studentDocRef, {
+                studentId: studentId,
+                uid: firebaseUid,
+                name: `${getRandomName()} ${branch}`,
+                phone: `+919876543${String(i + 10).padStart(3, "0")}`,
+                email: email,
+                admissionYear: 2024,
+                program: `B.Tech ${branch}`,
+                semester: currentSemesterVal,
+                currentSemester: currentSemesterVal,
+                cgpa: (7.5 + Math.random() * 2.5).toFixed(2),
+                profilePhotoUrl: "",
+                address: `${i} College Street, Tech City`,
+                dateOfBirth: new Date(2002 + Math.floor(Math.random() * 3), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1),
+                createdAt: Timestamp.now(),
+                lastLogin: Timestamp.now()
+              });
+
+              // Create sample subcollection data
+              await createStudentSubcollections(studentDocRef, branch, i);
+              
+              log(`✅ Created: ${email} (UID: ${firebaseUid.substring(0, 8)}...)`);
+              successCount++;
+              
+            } catch (error) {
+              if (error.code === 'auth/email-already-in-use') {
+                log(`ℹ️ Already exists: ${email}`);
+              } else {
+                log(`❌ Failed to create ${email}: ${error.message}`);
+                errorCount++;
+              }
+            }
+            
+            // Small delay to avoid rate limiting
+            await new Promise(resolve => setTimeout(resolve, 200));
+          }
+        }
+
+        log(`\n🎉 Authentication and database setup completed!`);
+        log(`📊 Successfully created: ${successCount} accounts`);
+        log(`📊 Errors: ${errorCount}`);
+        log(`\n🔐 Default password for all accounts: ${defaultPassword}`);
+        log(`\n🧪 Test with:`);
+        log(`   Admin: admin@college.edu`);
+        log(`   Student: cse2024001@college.edu`);
+        log(`   Password: ${defaultPassword}`);
+        log(`\n✅ Now your login should work properly!`);
+
+      } catch (error) {
+        log("❌ Error: " + error.message);
+      } finally {
+        createAuthBtn.disabled = false;
+      }
+    }
+
+    async function clearOldData() {
+      const collections = ['students', 'users'];
+      
+      for (const collectionName of collections) {
+        const querySnapshot = await getDocs(collection(db, collectionName));
+        const deletePromises = [];
+        
+        querySnapshot.forEach((doc) => {
+          deletePromises.push(deleteDoc(doc.ref));
+        });
+        
+        await Promise.all(deletePromises);
+        log(`✅ Cleared ${collectionName} collection (${deletePromises.length} documents)`);
+      }
+    }
+
+    async function clearAllAuthAccounts() {
+      try {
+        clearAllBtn.disabled = true;
+        output.textContent = "🗑️ Clearing all database data...\n";
+
+        let totalDeleted = 0;
+        const collections = ['students', 'users', 'admissions', 'hostelAllocations'];
+        
+        for (const collectionName of collections) {
+          try {
+            const querySnapshot = await getDocs(collection(db, collectionName));
+            const deletePromises = [];
+            
+            querySnapshot.forEach((doc) => {
+              deletePromises.push(deleteDoc(doc.ref));
+            });
+            
+            await Promise.all(deletePromises);
+            totalDeleted += deletePromises.length;
+            log(`✅ Cleared ${collectionName} collection (${deletePromises.length} documents)`);
+          } catch (error) {
+            log(`⚠️ Error clearing ${collectionName}: ${error.message}`);
+          }
+        }
+
+        log(`\n🎉 Database cleared successfully!`);
+        log(`📊 Total documents deleted: ${totalDeleted}`);
+        log(`\n⚠️ Note: Firebase Auth accounts cannot be deleted from client-side.`);
+        log(`   You can manually delete them from Firebase Console > Authentication`);
+        log(`   Or they will be overwritten when you create new accounts.`);
+
+      } catch (error) {
+        log("❌ Error: " + error.message);
+      } finally {
+        clearAllBtn.disabled = false;
+      }
+    }
+
+    async function createStudentSubcollections(studentDocRef, branch, studentIndex) {
+      const bookTitles = [
+        "Data Structures and Algorithms",
+        "Computer Networks", 
+        "Database Management Systems",
+        "Operating Systems"
+      ];
+      
+      const paymentTypes = ["Tuition Fee", "Lab Fee", "Library Fee"];
+      const applicationTypes = ["Bonafide Certificate", "Transfer Certificate", "Fee Receipt"];
+
+      // Create payments
+      for (let p = 0; p < 3; p++) {
+        const paymentRef = doc(collection(studentDocRef, "payments"));
+        await setDoc(paymentRef, {
+          amount: getRandomAmount(),
+          date: Timestamp.fromMillis(Date.now() - (p * 30 + Math.random() * 30) * 24 * 60 * 60 * 1000),
+          status: Math.random() > 0.1 ? "success" : "pending",
+          type: paymentTypes[p % paymentTypes.length],
+          transactionId: `TXN${Date.now()}${Math.floor(Math.random() * 1000)}`,
+          description: `Payment for ${paymentTypes[p % paymentTypes.length]} - ${branch} Department`
+        });
+      }
+
+      // Create library records
+      for (let l = 0; l < 3; l++) {
+        const libraryRef = doc(collection(studentDocRef, "library"));
+        const issueDate = Date.now() - (l * 20 + Math.random() * 20) * 24 * 60 * 60 * 1000;
+        const dueDate = issueDate + 14 * 24 * 60 * 60 * 1000;
+        const isReturned = Math.random() > 0.3;
+        const returnDate = isReturned ? issueDate + (10 + Math.random() * 10) * 24 * 60 * 60 * 1000 : null;
+        
+        await setDoc(libraryRef, {
+          bookTitle: bookTitles[l % bookTitles.length],
+          author: getRandomAuthor(),
+          isbn: `978-${Math.floor(Math.random() * 9000000000) + 1000000000}`,
+          issueDate: Timestamp.fromMillis(issueDate),
+          dueDate: Timestamp.fromMillis(dueDate),
+          returnDate: returnDate ? Timestamp.fromMillis(returnDate) : null,
+          fine: returnDate && returnDate > dueDate ? Math.floor(Math.random() * 100) : 0,
+          status: isReturned ? "returned" : "issued"
+        });
+      }
+
+      // Create results
+      const resultRef = doc(studentDocRef, "results", "sem1");
+      const subjects = getSubjectsForBranch(branch, 1);
+      const grades = {};
+      
+      subjects.forEach(subject => {
+        grades[subject] = getRandomGrade();
+      });
+
+      await setDoc(resultRef, {
+        semester: 1,
+        sgpa: (7.0 + Math.random() * 3.0).toFixed(2),
+        grades: grades,
+        totalCredits: 20,
+        declaredOn: Timestamp.fromMillis(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        status: "declared"
+      });
+
+      // Create applications
+      for (let a = 0; a < 2; a++) {
+        const applicationRef = doc(collection(studentDocRef, "applications"));
+        const appliedDate = Date.now() - (a * 15 + Math.random() * 15) * 24 * 60 * 60 * 1000;
+        const status = ["pending", "approved", "rejected"][Math.floor(Math.random() * 3)];
+        
+        await setDoc(applicationRef, {
+          type: applicationTypes[a % applicationTypes.length],
+          status: status,
+          appliedOn: Timestamp.fromMillis(appliedDate),
+          approvedOn: status === "approved" ? Timestamp.fromMillis(appliedDate + Math.random() * 7 * 24 * 60 * 60 * 1000) : null,
+          rejectedOn: status === "rejected" ? Timestamp.fromMillis(appliedDate + Math.random() * 7 * 24 * 60 * 60 * 1000) : null,
+          reason: status === "rejected" ? "Incomplete documentation" : null,
+          processedBy: status !== "pending" ? "admin123" : null
+        });
+      }
+    }
+
+    // Helper functions
+    function getRandomName() {
+      const names = ["Arjun", "Priya", "Rahul", "Sneha", "Vikram", "Ananya", "Karthik", "Divya", "Rohan", "Meera"];
+      return names[Math.floor(Math.random() * names.length)];
+    }
+
+    function getRandomAuthor() {
+      const authors = ["Dr. Smith", "Prof. Johnson", "Dr. Patel", "Prof. Kumar", "Dr. Singh", "Prof. Sharma"];
+      return authors[Math.floor(Math.random() * authors.length)];
+    }
+
+    function getRandomAmount() {
+      const amounts = [25000, 50000, 75000, 15000, 5000, 2000, 1000];
+      return amounts[Math.floor(Math.random() * amounts.length)];
+    }
+
+    function getRandomGrade() {
+      const grades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C"];
+      return grades[Math.floor(Math.random() * grades.length)];
+    }
+
+    function getSubjectsForBranch(branch, semester) {
+      const subjects = {
+        CSE: [`CS${semester}01`, `CS${semester}02`, `CS${semester}03`, `MA${semester}01`, `PH${semester}01`],
+        ECE: [`EC${semester}01`, `EC${semester}02`, `EC${semester}03`, `MA${semester}01`, `PH${semester}01`],
+        MECH: [`ME${semester}01`, `ME${semester}02`, `ME${semester}03`, `MA${semester}01`, `PH${semester}01`],
+        CIVIL: [`CE${semester}01`, `CE${semester}02`, `CE${semester}03`, `MA${semester}01`, `PH${semester}01`]
+      };
+      return subjects[branch] || subjects.CSE;
+    }
+
+    createAuthBtn.addEventListener("click", createAuthAccounts);
+    clearAllBtn.addEventListener("click", clearAllAuthAccounts);
+  </script>
+</body>
+</html>
